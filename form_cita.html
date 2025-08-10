@@ -1,0 +1,119 @@
+<!-- agendar_cita.php -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Agendar Cita Médica</title>
+  <link rel="stylesheet" href="formulario1.css">
+</head>
+<body>
+
+<header>
+  <img src="logo.png" alt="Logo" class="logo">
+  <span class="title">SISTEMA DE GESTIÓN DE CITAS MÉDICAS</span>
+</header>
+
+<nav>
+  <a href="FormularioP.php">Registrar paciente</a> |
+  <a href="#">Agendar cita</a> |
+  <a href="#">Consultar cita</a> |
+  <a href="#">Registros</a>
+</nav>
+
+<div class="main-container">
+  <div class="form-container">
+    <h2>Agendar Cita</h2>
+
+    <form action="guardar_cita.php" method="POST">
+
+      <!-- Paciente: selecciona uno -->
+      <label for="paciente">Paciente</label>
+      <select name="paciente_id" id="paciente" required>
+        <option value="" disabled selected>Selecciona un paciente</option>
+        
+        <?php
+          // Conexión a la base de datos
+          $conexion = new mysqli("localhost", "root", "", "sismen.2");
+          $query = "SELECT id, nombre, ap_pat, ap_mat FROM pacientes";
+          $result = $conexion->query($query);
+          while ($row = $result->fetch_assoc()) {
+            $id = $row['id'];
+            $nombre_completo = $row['nombre'] . ' ' . $row['ap_pat'] . ' ' . $row['ap_mat'];
+            echo "<option value='$id' data-nombre='{$row['nombre']}' data-ap_pat='{$row['ap_pat']}' data-ap_mat='{$row['ap_mat']}'>$nombre_completo</option>";
+          }
+        ?>
+      </select>
+
+      <!-- Datos cargados automáticamente -->
+      <input type="text" name="nombre" id="nombre" placeholder="Nombre" readonly>
+      <input type="text" name="ap_pat" id="ap_pat" placeholder="Apellido Paterno" readonly>
+      <input type="text" name="ap_mat" id="ap_mat" placeholder="Apellido Materno" readonly>
+
+      <!-- Especialidad y doctores -->
+      <label for="especialidad">Especialidad</label>
+      <select name="especialidad" id="especialidad" required>
+        <option value="" disabled selected>Selecciona una especialidad</option>
+        <option value="Pediatría">Pediatría</option>
+        <option value="Cardiología">Cardiología</option>
+        <option value="Ginecología">Ginecología</option>
+        <option value="Dermatología">Dermatología</option>
+      </select>
+
+      <label for="doctor">Doctor</label>
+      <select name="doctor" id="doctor" required>
+        <option value="" disabled selected>Selecciona un doctor</option>
+      </select>
+      <label for="sintomas">Síntomas</label>
+<textarea name="sintomas" id="sintomas" rows="3" placeholder="Describa los síntomas..."></textarea>
+
+      <!-- Fecha y hora -->
+      <label for="fecha">Fecha de la cita</label>
+      <input type="date" name="fecha" id="fecha" required>
+
+      <label for="hora">Hora</label>
+      <input type="time" name="hora" id="hora" required>
+
+      <button type="submit">Agendar</button>
+    </form>
+  </div>
+</div>
+
+<footer>
+  © Sistema de Gestión de Citas Médicas.
+</footer>
+
+<!-- Scripts -->
+<script>
+  // Llenado automático de nombre y apellidos
+  document.getElementById('paciente').addEventListener('change', function () {
+    const selected = this.options[this.selectedIndex];
+    document.getElementById('nombre').value = selected.dataset.nombre || '';
+    document.getElementById('ap_pat').value = selected.dataset.ap_pat || '';
+    document.getElementById('ap_mat').value = selected.dataset.ap_mat || '';
+  });
+
+  // Doctores por especialidad
+  const doctoresPorEspecialidad = {
+    'Pediatría': ['Dra. Mariana Torres', 'Dr. Luis Ramírez'],
+    'Cardiología': ['Dr. Javier Ortega', 'Dra. Carmen Lozano'],
+    'Ginecología': ['Dra. Paola Villanueva', 'Dr. Miguel Herrera'],
+    'Dermatología': ['Dr. Andrés Gómez', 'Dra. Elisa Domínguez']
+  };
+
+  document.getElementById('especialidad').addEventListener('change', function () {
+    const seleccionada = this.value;
+    const doctorSelect = document.getElementById('doctor');
+    const doctores = doctoresPorEspecialidad[seleccionada] || [];
+
+    doctorSelect.innerHTML = '<option value="" disabled selected>Selecciona un doctor</option>';
+    doctores.forEach(doctor => {
+      const option = document.createElement('option');
+      option.value = doctor;
+      option.textContent = doctor;
+      doctorSelect.appendChild(option);
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calendario de Citas Médicas</title>
+
+  <!-- FullCalendar CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.8/main.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fullcalendar/daygrid@6.1.8/main.min.css">
+
+  <!-- FullCalendar Scripts Global -->
+  <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.8/index.global.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/daygrid@6.1.8/index.global.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.8/locales-all.global.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      background: #f7f7f7;
+    }
+
+    header {
+      background: white;
+      border-bottom: 1px solid #ccc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 30px;
+    }
+
+    header img {
+      height: 60px;
+    }
+
+    header nav ul {
+      display: flex;
+      list-style: none;
+      gap: 20px;
+    }
+
+    header nav ul li a {
+      text-decoration: none;
+      color: #222;
+      font-weight: bold;
+    }
+
+    header nav ul li a:hover {
+      color: #007bff;
+    }
+
+    h1 {
+      text-align: center;
+      margin: 30px 0 10px;
+      font-size: 24px;
+      text-decoration: underline;
+      color: #222;
+    }
+
+    #calendar {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      padding: 20px;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <img src="./logo.png" alt="Logo">
+    <h2>SISTEMA DE GESTIÓN DE CITAS MÉDICAS</h2>
+    <nav>
+      <ul>
+        <li><a href="#">Registrar</a></li>
+        <li><a href="#">Agendar</a></li>
+        <li><a href="#">Consultar</a></li>
+        <li><a href="#">Registros</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <h1>Calendario Citas Médicas</h1>
+  <div id="calendar"></div>
+
+  <footer>
+    &copy; 2025 Sistema de Citas Médicas
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const calendarEl = document.getElementById('calendar');
+
+      const calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        locale: 'es',
+        headerToolbar: {
+          left: 'prev,next today',
+          center: 'title',
+          right: ''
+        },
+        dateClick: function(info) {
+          const fecha = info.dateStr;
+          window.location.href = `registros.html?fecha=${fecha}`;
+        },
+        events: [
+          { title: 'Cita Confirmada', date: '2025-06-10' },
+          { title: 'Cita Confirmada', date: '2025-06-20' },
+          { title: 'Cita Confirmada', date: '2025-06-24' },
+        ]
+      });
+
+      calendar.render();
+    });
+  </script>
+
+</body>
+</html>

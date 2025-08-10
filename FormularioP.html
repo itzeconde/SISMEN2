@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sistema de Gestión de Citas Médicas - Registrar Paciente</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f9ff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .container {
+      background: white;
+      margin: 40px 0;
+      padding: 25px 30px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      width: 400px;
+    }
+    h2 {
+      text-align: center;
+      color: #0275d8;
+      margin-bottom: 25px;
+    }
+    form input[type="text"],
+    form input[type="date"],
+    form input[type="number"],
+    form input[type="tel"],
+    form select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+    form input[readonly] {
+      background-color: #e9ecef;
+    }
+    label {
+      font-weight: bold;
+      color: #444;
+      margin-bottom: 5px;
+      display: block;
+    }
+    button {
+      width: 100%;
+      background-color: #0275d8;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    button:hover {
+      background-color: #025aa5;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 9999;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background-color: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: white;
+      padding: 25px 30px;
+      border-radius: 8px;
+      max-width: 350px;
+      text-align: center;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    }
+    .modal-content p {
+      font-size: 18px;
+      margin-bottom: 20px;
+      color: #28a745;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Registrar Paciente</h2>
+    <form method="POST" action="/guardar_paciente" id="form-paciente">
+      <input type="text" name="nombre" placeholder="Nombre" required />
+      <input type="text" name="ap_pat" placeholder="Apellido Paterno" required />
+      <input type="text" name="ap_mat" placeholder="Apellido Materno" required />
+
+      <label for="f_naci">Fecha de Nacimiento</label>
+      <input type="date" name="f_naci" id="f_naci" required />
+
+      <input type="number" name="edad" id="edad" placeholder="Edad" readonly required />
+
+      <select name="sexo" required>
+        <option value="" disabled selected>Sexo</option>
+        <option value="Femenino">Femenino</option>
+        <option value="Masculino">Masculino</option>
+        <option value="Otro">Otro</option>
+      </select>
+
+      <input type="tel" name="telefono" placeholder="Teléfono" required />
+      <input type="text" name="alergias" placeholder="Alergias (opcional)" />
+
+      <label for="tip_san">Tipo de Sangre</label>
+      <select name="tip_san" id="tip_san" required>
+        <option value="" disabled selected>Selecciona tipo de sangre</option>
+        <option value="O+">O+</option>
+        <option value="O-">O-</option>
+        <option value="A+">A+</option>
+        <option value="A-">A-</option>
+        <option value="B+">B+</option>
+        <option value="B-">B-</option>
+        <option value="AB+">AB+</option>
+        <option value="AB-">AB-</option>
+      </select>
+
+      <button type="submit">Registrar</button>
+    </form>
+  </div>
+
+  <!-- Modal de éxito -->
+  <div class="modal" id="modal-exito">
+    <div class="modal-content">
+      <p>✅ Paciente registrado correctamente.</p>
+      <button onclick="cerrarModal()">Aceptar</button>
+    </div>
+  </div>
+
+  <script>
+    // Calcula edad automáticamente al seleccionar fecha de nacimiento
+    document.getElementById('f_naci').addEventListener('change', function() {
+      const nacimiento = new Date(this.value);
+      const hoy = new Date();
+      let edad = hoy.getFullYear() - nacimiento.getFullYear();
+      const mes = hoy.getMonth() - nacimiento.getMonth();
+      if (mes < 0 || (mes === 0 && hoy.getDate() < nacimiento.getDate())) {
+        edad--;
+      }
+      document.getElementById('edad').value = edad > 0 ? edad : '';
+    });
+
+    // Función para cerrar modal
+    function cerrarModal() {
+      document.getElementById('modal-exito').style.display = 'none';
+    }
+
+    // Mostrar modal si existe el parámetro exito=1 en URL
+    window.onload = function() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("exito") === "1") {
+        document.getElementById("modal-exito").style.display = "flex";
+        // Remueve el parámetro para no mostrar de nuevo al recargar
+        params.delete("exito");
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    };
+  </script>
+
+</body>
+</html>

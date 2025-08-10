@@ -1,0 +1,104 @@
+<?php
+include 'conexion_be.php';
+
+// Buscar por nombre si se envió el parámetro
+$busqueda = "";
+if (isset($_GET['buscar'])) {
+    $busqueda = $_GET['buscar'];
+    $sql = "SELECT * FROM pacientes WHERE nombre LIKE '%$busqueda%'";
+} else {
+    $sql = "SELECT * FROM pacientes";
+}
+$resultado = mysqli_query($conexion, $sql);
+?>
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Pacientes</title>
+  <style>
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    table, th, td {
+      border: 1px solid #aaa;
+    }
+    th, td {
+      padding: 8px;
+      text-align: center;
+    }
+    .busqueda {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    .busqueda input[type="text"] {
+      padding: 5px;
+      width: 200px;
+    }
+    .btn {
+      text-decoration: none;
+      padding: 5px 10px;
+      color: white;
+      border-radius: 4px;
+    }
+    .editar {
+      background-color: #4CAF50;
+    }
+    .eliminar {
+      background-color: #f44336;
+    }
+  </style>
+</head>
+<body>
+  <h1>Pacientes Registrados</h1>
+
+  <div class="busqueda">
+    <form method="GET" action="">
+      <input type="text" name="buscar" placeholder="Buscar por nombre" value="<?= htmlspecialchars($busqueda) ?>">
+      <input type="submit" value="🔍">
+    </form>
+    <a href="agregar_paciente.php">➕ Agregar Paciente</a>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>A. Paterno</th>
+        <th>A. Materno</th>
+        <th>Teléfono</th>
+        <th>Edad</th>
+        <th>Sexo</th>
+        <th>F. Nacimiento</th>
+        <th>Tipo Sangre</th>
+        <th>Alergias</th>
+        <th>Editar</th>
+        <th>Eliminar</th>
+      </tr>
+    </thead>
+    <tbody>
+      <?php while ($fila = mysqli_fetch_assoc($resultado)): ?>
+        <tr>
+          <td><?= $fila['id_paciente'] ?></td>
+          <td><?= $fila['nombre'] ?></td>
+          <td><?= $fila['ap_pat'] ?></td>
+          <td><?= $fila['ap_mat'] ?></td>
+          <td><?= $fila['telefono'] ?></td>
+          <td><?= $fila['edad'] ?></td>
+          <td><?= $fila['sexo'] ?></td>
+          <td><?= $fila['f_naci'] ?></td>
+          <td><?= $fila['tip_san'] ?></td>
+          <td><?= $fila['alergias'] ?></td>
+          <td><a class="btn editar" href="editar_paciente.php?id=<?= $fila['id_paciente'] ?>">Editar</a></td>
+          <td><a class="btn eliminar" href="eliminar_paciente.php?id=<?= $fila['id_paciente'] ?>" onclick="return confirm('¿Estás seguro de eliminar este paciente?');">Eliminar</a></td>
+        </tr>
+      <?php endwhile; ?>
+    </tbody>
+  </table>
+</body>
+</html>
